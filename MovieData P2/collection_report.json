@@ -37,8 +37,8 @@
     },
     {
       "Field": "RottenTomatoes",
-      "Present": 3519,
-      "Missing": 9948,
+      "Present": 11203,
+      "Missing": 2264,
       "Total": 13467
     },
     {
@@ -109,11 +109,45 @@
     }
   ],
   "omdb_last_run": {
-    "utc": "2026-11-18T03:21:44.742034+00:00",
-    "scores_added": 887,
-    "quota_or_key_issue": true,
-    "request_errors": [
-      "RuntimeError: HTTP 401 from www.omdbapi.com"
-    ]
+    "utc": "2026-12-03T23:46:57.362544+00:00",
+    "scores_added": 17,
+    "quota_or_key_issue": false,
+    "request_errors": []
+  },
+  "mdblist_last_run": {
+    "utc": "2026-12-04T00:05:27.762484+00:00",
+    "scores_added": 1,
+    "movies_looked_up": 4,
+    "http_attempts": 2,
+    "refresh_missing": false,
+    "stop_reason": null,
+    "rate_limit_headers": {
+      "X-RateLimit-Limit": "1000",
+      "X-RateLimit-Remaining": "437",
+      "X-RateLimit-Reset": "1796428800"
+    }
+  },
+  "rating_id_resolution": {
+    "utc": "2026-12-03T23:58:13.806831+00:00",
+    "searched": 1157,
+    "resolved": 477,
+    "request_failures": 0
+  },
+  "rating_id_resolution_mdblist": {
+    "utc": "2026-12-04T00:05:08.320397+00:00",
+    "searched": 678,
+    "resolved": 4,
+    "request_failures": 0
+  },
+  "critic_refresh_run": {
+    "starting_missing": 2522,
+    "new_scores": 258,
+    "films_queried_by_id": 1848,
+    "films_searched_without_verified_match": 674,
+    "remaining_missing": 2264,
+    "remaining_statuses": {
+      "MDBList queried by ID; no critic score returned": 1590,
+      "TMDB and MDBList searched; no verified exact title/year match": 674
+    }
   }
 }

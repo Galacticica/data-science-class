@@ -1,9 +1,8 @@
 # Movie dataset, 1970–2025
 
-The completed collection contains **13,467 films**, with **3,519 Rotten
-Tomatoes critic scores**. The other 9,948 critic scores remain blank after the
-available OMDb request allowance was exhausted. Financial collection completed
-with zero failed records. The schema, unique IDs, inclusion threshold,
+The collection contains **13,467 films**. `field_coverage.csv` records current
+Rotten Tomatoes coverage after enrichment through OMDb and MDBList. Financial
+collection completed with zero failed records. The schema, unique IDs, inclusion threshold,
 provenance alignment, coverage counts, and calculated fields passed validation.
 See `field_coverage.csv` for missing values in every column and
 `year_coverage.csv` for the uneven historical coverage (only 15 films in 1970).
@@ -42,6 +41,11 @@ thinner in the 1970s. Do not interpret missing records as zero-gross films.
   share the single SQLite cache. Historical class scores are preserved rather
   than overwritten. Free OMDb keys allow 1,000 daily requests; quota exhaustion
   leaves the remaining scores blank, and rerunning later resumes from cache.
+  `enrich_mdblist.py` supplies another fallback: only MDBList's
+  `ratings[].source = "tomatoes"` native 0–100 value is used. Audience ratings
+  and MDBList aggregate scores are excluded. Existing scores are preserved.
+  MDBList results are joined by IMDb ID, or TMDB ID when IMDb is unavailable,
+  and their source and fetch timestamp are recorded in `movie_sources.csv`.
 - **All monetary fields are nominal USD in whole-dollar units**, unlike the
   old class CSV's million-dollar units. They are not adjusted for inflation.
   Grosses are lifetime/source-snapshot figures and may include rereleases after
@@ -80,6 +84,7 @@ Requires Python 3.10+ and no third-party Python packages. Put this locally in
 ```dotenv
 TMDB_READ_ACCESS_TOKEN=your_read_access_token
 OMDB_API_KEY=your_omdb_key
+MDBLIST_API_KEY=your_mdblist_key
 ```
 
 Run from the repository root:
@@ -87,8 +92,39 @@ Run from the repository root:
 ```powershell
 .\.venv\Scripts\python.exe 'MovieData P2\build_dataset.py'
 .\.venv\Scripts\python.exe 'MovieData P2\enrich_ratings.py'
+.\.venv\Scripts\python.exe 'MovieData P2\enrich_mdblist.py'
 .\.venv\Scripts\python.exe 'MovieData P2\validate_dataset.py'
 ```
+
+For routine ratings updates, run only the two enrichment commands and the
+validator. `build_dataset.py` regenerates the base CSV; it does not preserve
+enriched scores by itself. Enrichment reruns restore available scores from
+the SQLite cache. Retain that cache.
+
+MDBList uses its documented batch endpoint with up to 200 movies per request.
+The default `--max-requests 1000` caps HTTP attempts, including retries, rather
+than the number of movies. A trial can use `--max-movies 5`. Use
+`--max-requests 0` to restore cached ratings without network requests. Daily
+and short-term API limits are enforced by MDBList; the collector records rate
+headers and stops on HTTP 429 rather than repeatedly retrying. Rerun after
+the reported reset. Completed batches persist in the same SQLite database;
+no per-movie files are created. Successful lookups without a score are also
+cached, so repeatedly running the script does not requery those films.
+Get a personal key at https://mdblist.com/preferences/#api.
+
+To explicitly recheck previous missing results against the live API, use:
+
+```powershell
+.\.venv\Scripts\python.exe 'MovieData P2\enrich_mdblist.py' --refresh-missing
+```
+
+Films without canonical IDs can be searched using
+`resolve_rating_ids.py`, then `resolve_rating_ids.py --provider mdblist`.
+Only a unique exact title-and-year match supplies an additional rating lookup
+ID. Canonical IDs and the dataset's other columns stay intact. The dataset-wide
+`rating_lookup_audit*.csv` files record attempted searches, including unmatched
+titles. `remaining_critic_scores.csv` distinguishes films checked by ID without
+a critic score from titles whose identity still needs manual verification.
 
 The collector reuses cached responses. It joins on source-supplied TMDB IDs,
 then IMDb ID lookups, rather than fuzzy movie-title searches. Shared IMDb IDs
@@ -107,6 +143,7 @@ This product uses the TMDB API but is not endorsed or certified by TMDB.
 - Box Office History source methods: https://www.boxofficehistory.com/about
 - Historical critic scores: `../MovieData/HollywoodMovies.csv`
 - OMDb: https://www.omdbapi.com/ (CC BY-NC 4.0)
+- MDBList: https://api.mdblist.com/docs/ and https://docs.mdblist.com/docs/api
 
 The raw source data retain their respective source terms; this project does
 not assert a new redistribution license over them.
