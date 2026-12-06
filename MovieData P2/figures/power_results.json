@@ -1,0 +1,24 @@
+{
+  "alpha": 0.025,
+  "target_power": 0.8,
+  "seed": 20261101,
+  "results": [
+    {
+      "test": "Critic z-test",
+      "n_fresh": 4336,
+      "n_rotten": 4034,
+      "baseline": 0.2816063460585027,
+      "mde": 0.030859375,
+      "power_at_mde": 0.79975,
+      "power_at_meaningful_effect": 1.0
+    },
+    {
+      "test": "Critic Spearman",
+      "n": 8370,
+      "mde": 0.03369140625,
+      "power_at_mde": 0.8023333333333333,
+      "power_at_meaningful_effect": 1.0,
+      "simulations": 3000
+    }
+  ]
+}
