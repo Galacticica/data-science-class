@@ -19,19 +19,19 @@
 \end{center}
 \bigskip
 
-\section*{The Question}
-Broad: How does the rotten tomatoes score affect a movies profitability? Audience score?
+\setcounter{tocdepth}{2}
+\tableofcontents
+\clearpage
 
-Specific: Is there a linear association between a films rotten tomatoes score and the profitability of the film? Audience score?
+\section{Research Questions}
+I've always been interested in the film industry and how movies perform financially. I follow weekly film news on new movies and I sometimes notice a discrepancy between the rotten tomatoes and audience scores on the box office profits of both hits and flops (and everywhere in-between). This led me to wonder if there is some correlation between the two. I wanted to know if there was a monotonic association between a films rotten tomatoes score and the profitability of the film. I also wanted to know if there was a monotonic association between a films audience score and the profitability of the film. Beyond that I want to explore if there is a difference in the proportion of profitable films between those that are well reviewed and those that are poorly reviewed? Specifically, is the proportion of profitable films different between those that are certified-fresh and those that are rotten? 
 
-This answer matters to me because I am incredibly interested in film and the box office data. I follow weekly film news on new movies and I sometimes notice a discrepancy between the rotten tomatoes and audience scores on both hits and flops (and everywhere in-between). This led me to wonder if there is some correlation between the two.
-
-
-\section*{What Is The Data?}
-The data was collected by the Lock5, a family of statisticians, for the use in a textbook created by them. They've collected 140 datasets for this textbook. They collected the data from the-numbers.org and the Rotten Tomatoes official site. The data can be found here: https://www.lock5stat.com/datapage4e.html After an initial analysis of the variables, I found that in the most recent form of the dataset, over half of the rows were dropped due to missing budget. Because of this, I decided to append data from earlier versions of the dataset. In this instance, earlier versions contained data of films from a different time period, such as 2007-2011 and 2012-2018. Because the data is still unique, it triples the usable data and likely will not skew results. This results in 3109 rows of data to run analysis on.
+\section{Data and Preparation}
+The data I will be using was collected by the Lock5, a family of statisticians, for the use in a textbook created by them. They've collected 140 datasets for this textbook. They collected the data from the-numbers.org and the Rotten Tomatoes official site. The data can be found here: https://www.lock5stat.com/datapage4e.html After an initial analysis of the variables, I found that in the most recent form of the dataset, over half of the rows were dropped due to missing budget. Because of this, I decided to append data from earlier versions of the dataset. In this instance, earlier versions contained data of films from a different time period, such as 2007-2011 and 2012-2018. Because the data is still unique, it triples the usable data and likely will not skew results. This results in 3109 rows of data to run analysis on.
 
 
-\subsection*{Cleaning Steps}
+\subsection{Cleaning Steps}
+Before running any analysis, I had to clean the data. I removed any rows that were missing any of the variables I would be using in my analysis, and I removed any duplicate rows. The following is a list of the cleaning steps I took to prepare the data for analysis:
 \begin{itemize}
 \item Drop 126 rows missing RottenTomatosScore
 \item Drop 83 rows missing AudienceScore
@@ -40,264 +40,364 @@ The data was collected by the Lock5, a family of statisticians, for the use in a
 \item Drop 1 row with impossible Budget value
 \item Drop 266 duplicate rows with the same Movie and Year as another row
 \end{itemize}
+The final dataset contains 2098 rows of data, which is still a large enough sample to run analysis on. 
 
-\subsection*{Variables}
+\section{Statistical Methods}
+I examined profitability in two ways. First, I looked at whether well-reviewed films were more likely to be profitable than poorly-reviewed films. Second, I looked at whether well-reviewed films were associated with higher profit ratios.
+\subsection{Two-Proportion Z-Tests}
 
 \par\medskip
 \noindent\begin{minipage}{\linewidth}
 \small
 \setlength{\tabcolsep}{4pt}
 \renewcommand{\arraystretch}{1.15}
-\begin{tabular}{|>{\raggedright\arraybackslash}p{0.25\linewidth}|>{\raggedright\arraybackslash}p{0.335\linewidth}|>{\raggedright\arraybackslash}p{0.335\linewidth}|}
+\begin{tabular}{
+    |>{\raggedright\arraybackslash}p{0.25\linewidth}
+    |>{\raggedright\arraybackslash}p{0.335\linewidth}
+    |>{\raggedright\arraybackslash}p{0.335\linewidth}|
+}
 \hline
- & Critic Score Test & Audience Score Test \\ \hline
-Variable Types & Review category and profitability are categorical & Review category and profitability are categorical \\ \hline
-Groups & Fresh critics' score ($\geq$60) versus rotten (<60) & Fresh audience score ($\geq$60) versus rotten (<60) \\ \hline
-Outcome & Profitable: WorldwideBO $\geq$ 2.5 $\times$ Budget; otherwise unprofitable & Profitable: WorldwideBO $\geq$ 2.5 $\times$ Budget; otherwise unprofitable \\ \hline
-Independent or paired & Independent groups & Independent groups \\ \hline
+ & \textbf{Critic Score Test} & \textbf{Audience Score Test} \\ \hline
+
+Predictor Variable 
+& Critic review category (categorical)
+& Audience review category (categorical) \\ \hline
+
+Outcome Variable 
+& Profitability (binary categorical)
+& Profitability (binary categorical) \\ \hline
+
+Groups 
+& Well reviewed ($\geq 60$) vs. poorly reviewed ($<60$)
+& Well reviewed ($\geq 60$) vs. poorly reviewed ($<60$) \\ \hline
+
+Success Condition 
+& WorldwideBO $\geq 2.5 \times$ Budget
+& WorldwideBO $\geq 2.5 \times$ Budget \\ \hline
+
+Group Relationship 
+& Independent
+& Independent \\ \hline
+
 \end{tabular}
-\par\smallskip{\centering\small\bfseries Figure 1 - Two-Sided Z-Test Variables\par}
+\par\smallskip
+{\centering\small\bfseries Table 1: Two-Proportion Z-Test Variables\par}
 \end{minipage}
 \par\medskip
+For the first set of tests I decided to do, I used a two-sided two-proportion z-test for proportions. The z-test is appropriate because the outcome variable is binary and the predictor variable is categorical. A two-sided version was used due to the possibility of a difference in either direction. The test will determine if there is a difference in the proportion of profitable films between those that are well reviewed and those that are poorly reviewed in our sample.\\
+Looking at \textbf{Table 1}, we can see that the split between well reviewed and poorly reviewed films is if the score is 60 or higher (out of 100). This is the same threshold that Rotten Tomatoes uses to determine if a film is fresh or rotten. A film is considered profitable if its Worldwide Box Office is at least 2.5 times the reported budget. This metric is used because it is in line with the industry rule of thumb. A film needs to make back about 2.5x its budget due to additional marketing costs, distribution fees, and other costs that are not included in the reported budget. 
+
+
+\subsection{Spearman Rank Correlation}
 
 \begin{center}
 \includegraphics[width=0.55\linewidth]{images/profit-ratio-distribution.png}
+\par\smallskip{\small\bfseries Figure 1 - Profit Ratio Distribution}
 \end{center}
-For the second set of tests I decided to do, I used the Spearman Rank Correlation. The Pearson correlation doesn't work with how skewed the profit ratio statistic is, so unless the log version is used, we cannot assume normality and must use spearman rank.
 
+\begin{center}
+\includegraphics[width=0.55\linewidth]{images/profit_ratio_focused.png}
+\par\smallskip{\small\bfseries Figure 2 - Focused Profit Ratio Distribution}
+\end{center}
 
 \par\medskip
 \noindent\begin{minipage}{\linewidth}
 \small
 \setlength{\tabcolsep}{4pt}
 \renewcommand{\arraystretch}{1.15}
-\begin{tabular}{|>{\raggedright\arraybackslash}p{0.25\linewidth}|>{\raggedright\arraybackslash}p{0.335\linewidth}|>{\raggedright\arraybackslash}p{0.335\linewidth}|}
+\begin{tabular}{
+    |>{\raggedright\arraybackslash}p{0.25\linewidth}
+    |>{\raggedright\arraybackslash}p{0.335\linewidth}
+    |>{\raggedright\arraybackslash}p{0.335\linewidth}|
+}
 \hline
- & Critic Score Test & Audience Score Test \\ \hline
-Variable Types & Critic score and profit ratio are both quantitative & Audience score and profit ratio are both quantitative \\ \hline
-Two variables  & Rotten Tomatoes critic score (0-100) and WorldwideBO/Budget & Rotten Tomatoes audience score (0-100) and WorldwideBO/Budget \\ \hline
-Independent or paired & Score and profit ratio are paired within each film but different films are assumed independent & Score and profit ratio are paired within each film but different films are assumed independent \\ \hline
+ & \textbf{Critic Score Test} & \textbf{Audience Score Test} \\ \hline
+
+Predictor Variable
+& Critic score, 0--100 (quantitative)
+& Audience score, 0--100 (quantitative) \\ \hline
+
+Outcome Variable
+& WorldwideBO / Budget (quantitative)
+& WorldwideBO / Budget (quantitative) \\ \hline
+
+Variable Relationship
+& Paired within each film
+& Paired within each film \\ \hline
+
+Observation Independence
+& Individual films assumed independent
+& Individual films assumed independent \\ \hline
+
 \end{tabular}
-\par\smallskip{\centering\small\bfseries Figure 2 - Spearman Rank Correlation Variables\par}
+\par\smallskip
+{\centering\small\bfseries Table 2: Spearman Rank Correlation Variables\par}
 \end{minipage}
 \par\medskip
+For the second set of tests, I used the Spearman Rank Correlation test. As shown in \textbf{Table 2}, the predictor and outcome variables are both quantitative and paired within each film. These tests will determine whether there is a monotonic association between a film's critic or audience score and its profit ratio. The profit ratio is defined as the worldwide box office revenue divided by the reported production budget. Unlike the previous tests, which categorized films as profitable or unprofitable, these tests examine the degree of profitability of each film.\\
+Looking at \textbf{Figure 1}, we can see that the distribution of profit ratios is heavily skewed to the right, with most films having relatively low profit ratios and a small number of films having exceptionally high profit ratios. Looking at \textbf{Figure 2}, we can see that even when focusing on the lower end of the profit ratio distribution, the distribution remains skewed to the right. Because of this skewness and the presence of extreme values, I chose to use Spearman rank correlation rather than Pearson correlation. Spearman rank correlation uses the ranks of the values rather than the values themselves, making it less sensitive to extreme values and allowing it to measure monotonic associations that are not necessarily linear.
 
-\section*{Hypotheses}
-Because WorldwideBO is heavily skewed right, a linear-association will not work. To account for this, profitability will be a binary outcome and will be compared against well reviewed and poorly reviewed scores.
+\section{Hypotheses}
+\subsection{Two-Sided Two-Proportion Z-Test Hypotheses}
+\par\medskip
+\noindent\begin{minipage}{\linewidth}
+\small
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.15}
+\begin{tabular}{
+    |>{\centering\arraybackslash}p{0.15\linewidth}
+    |>{\centering\arraybackslash}p{0.385\linewidth}
+    |>{\centering\arraybackslash}p{0.385\linewidth}|
+}
+\hline
+\textbf{Hypothesis}
+& \textbf{Critic Score Test}
+& \textbf{Audience Score Test} \\ \hline
 
+$H_0$
+& $p_{\mathrm{Fresh}} - p_{\mathrm{Rotten}} = 0$
+& $p_{\mathrm{Fresh}} - p_{\mathrm{Rotten}} = 0$ \\ \hline
 
-\subsection*{Definitions}
-Profitable : Is WorldwideBO $\geq$ 2.5*Budget?
+$H_1$
+& $p_{\mathrm{Fresh}} - p_{\mathrm{Rotten}} \neq 0$
+& $p_{\mathrm{Fresh}} - p_{\mathrm{Rotten}} \neq 0$ \\ \hline
 
-ProfitRatio : WorldwideBO / Budget
-
-Fresh (critics) : Is RottenTomatoes $\geq$ 60?
-
-Fresh (audience) : Is AudienceScore $\geq$ 60?
-
-\(p_{\mathrm{Fresh}}\) = percentage of fresh movies that are profitable
-
-\(p_{\mathrm{Rotten}}\) = percentage of rotten movies that are profitable
-
-
-\subsection*{Two Proportion Z-Test 1 (Critic)}
-\(H_0\) : The proportion of profitable films is the same for critic certified-fresh and critic rotten films.
-
-\(H_0\) : \(p_{\mathrm{Fresh}}\) - \(p_{\mathrm{Rotten}}\) = 0
-
-\(H_1\) : The proportion of profitable films differs for critic certified-fresh and critic rotten films.
-
-\(H_1\) : \(p_{\mathrm{Fresh}}\) - \(p_{\mathrm{Rotten}}\) $\neq$ 0
-
-
-\subsection*{Two Proportion Z-Test 2 (Audience)}
-\(H_0\) : The proportion of profitable films is the same for audience certified-fresh and audience rotten films.
-
-\(H_0\) : \(p_{\mathrm{Fresh}}\) - \(p_{\mathrm{Rotten}}\) = 0
-
-\(H_1\) : The proportion of profitable films differs for audience certified-fresh and audience rotten films.
-
-\(H_1\) : \(p_{\mathrm{Fresh}}\) - \(p_{\mathrm{Rotten}}\) $\neq$ 0
-
-
-\subsection*{More Information}
-\begin{itemize}
-\item The tests are two-sided since there could be a difference in either direction.
-\item I will use a significance level of \(\alpha = 0.025\) because I am running 2 tests (in this family of tests) so this keeps the false positive rate at only 5\%. If I kept it at \(\alpha = 0.05\) then the FP rate would be 10\%.
-\item The minimum result that matters is a significant test with 10 percentage points.
-\end{itemize}
+\end{tabular}
+\par\smallskip
+{\centering\small\bfseries Table 3: Two-Proportion Z-Test Hypotheses\par}
+\end{minipage}
+\par\medskip
+For the two-proportion z-tests, the null hypothesis is that the proportion of profitable films is the same for well-reviewed and poorly-reviewed films. The alternative hypothesis is that the proportion of profitable films differs between well-reviewed and poorly-reviewed films. This is the case for both critic and audience reviews. When referencing \textbf{Table 3}, $p_{\mathrm{Fresh}}$ represents the proportion of fresh films that are profitable, and $p_{\mathrm{Rotten}}$ represents the proportion of rotten films that are profitable.\\
 \[|p_{\mathrm{Fresh}} - p_{\mathrm{Rotten}}| \geq 0.10 \quad\text{and}\quad p < 0.025\]
+When running this test, I will use a significance level of \(\alpha = 0.025\) because I am running 2 tests (in this family of tests) so this keeps the false positive rate at only 5\%. If I kept it at \(\alpha = 0.05\) then the FP rate would be 10\%. The minimum result that matters is a significant test with 10 percentage points.\\
 
+\subsection{Spearman Rank Correlation Test Hypotheses}
 
-\subsection*{Spearman Rank Correlation Test 1 (Critic)}
-\(H_0\) : There is no association between critic score and profit ratio.
+\par\medskip
+\noindent\begin{minipage}{\linewidth}
+\small
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.15}
+\begin{tabular}{
+    |>{\centering\arraybackslash}p{0.15\linewidth}
+    |>{\centering\arraybackslash}p{0.385\linewidth}
+    |>{\centering\arraybackslash}p{0.385\linewidth}|
+}
+\hline
+\textbf{Hypothesis}
+& \textbf{Critic Score Test}
+& \textbf{Audience Score Test} \\ \hline
 
-\(H_0\) : \(\rho_s\) = 0
+$H_0$
+& $\rho_s = 0$
+& $\rho_s = 0$ \\ \hline
 
-\(H_1\) : There is an association between critic score and profit ratio.
+$H_1$
+& $\rho_s \neq 0$
+& $\rho_s \neq 0$ \\ \hline
 
-\(H_1\) : \(\rho_s\) $\neq$ 0
-
-
-\subsection*{Spearman Rank Correlation Test 2 (Audience)}
-\(H_0\) : There is no association between audience score and profit ratio.
-
-\(H_0\) : \(\rho_s\) = 0
-
-\(H_1\) : There is an association between audience score and profit ratio.
-
-\(H_1\) : \(\rho_s\) $\neq$ 0
-
-
-\subsection*{More Information}
-\begin{itemize}
-\item I will use a significance level of \(\alpha = 0.025\) because I am running 2 tests (in this family of tests) so this keeps the false positive rate at only 5\%. If I kept it at \(\alpha = 0.05\) then the FP rate would be 10\%.
-\item The minimum result that matters is a significant test with an association of 0.2 or greater.
-\end{itemize}
+\end{tabular}
+\par\smallskip
+{\centering\small\bfseries Table 4: Spearman Rank Correlation Hypotheses\par}
+\end{minipage}
+\par\medskip
+For the Spearman rank correlation tests, the null hypothesis is that there is no association between the review score and the profit ratio. The alternative hypothesis is that there is an association between the review score and the profit ratio. This is the case for both critic and audience reviews. When referencing \textbf{Table 4}, \(\rho_s\) represents the Spearman rank correlation coefficient between the review score and the profit ratio.\\
 \[|\rho_s| \geq 0.20 \quad\text{and}\quad p < 0.025\]
+I will use a significance level of \(\alpha = 0.025\) because I am running 2 tests (in this family of tests) so this keeps the false positive rate at only 5\%. If I kept it at \(\alpha = 0.05\) then the FP rate would be 10\%. The minimum result that matters is a significant test with an association of 0.2 or greater.
 
+\section{Results}
 
-\section*{Results}
-
-\subsection*{Two Proportion Z-Test Critic Results}
-
-\par\medskip
-\noindent\begin{minipage}{\linewidth}
-\small
-\setlength{\tabcolsep}{4pt}
-\renewcommand{\arraystretch}{1.15}
-\begin{tabular}{|>{\raggedright\arraybackslash}p{0.46\linewidth}|>{\raggedright\arraybackslash}p{0.46\linewidth}|}
-\hline
-Test Statistic & z = 7.2369 \\ \hline
-Null Distribution & Normal, N(0,1) \\ \hline
-p-value & p < 0.0000001 \\ \hline
-Effect in real units & 58.82\% of critic-fresh films were profitable 43\% of critic-rotten films were profitable Difference of 15.82\% \\ \hline
-Standardized effect & Cohen's h approx. 0.318 \\ \hline
-95\% CI & [11.59, 20.05] \\ \hline
-\end{tabular}
-\par\smallskip{\centering\small\bfseries Figure 3 - Two-Prop Z-Test Critic Results\par}
-\end{minipage}
-\par\medskip
-Reject \(H_0\) at \(\alpha = 0.025\). Critic-fresh films have a higher profitability proportion than critic-rotten films. The entire CI is above the minimum effect-size of 10\% points.
-
-
-\subsection*{Two Proportion Z-Test Audience Results}
+\subsection{Two-Proportion Z-Test Results}
 
 \par\medskip
 \noindent\begin{minipage}{\linewidth}
 \small
 \setlength{\tabcolsep}{4pt}
 \renewcommand{\arraystretch}{1.15}
-\begin{tabular}{|>{\raggedright\arraybackslash}p{0.46\linewidth}|>{\raggedright\arraybackslash}p{0.46\linewidth}|}
+\begin{tabular}{
+    |>{\raggedright\arraybackslash}p{0.36\linewidth}
+    |>{\centering\arraybackslash}p{0.28\linewidth}
+    |>{\centering\arraybackslash}p{0.28\linewidth}|
+}
 \hline
-Test Statistic & z = 7.7397 \\ \hline
-Null Distribution & Normal, N(0,1) \\ \hline
-p-value & p < 0.0000001 \\ \hline
-Effect in real units  & 57.46\% of audience-fresh films were profitable 40.24\% of audience-rotten films were profitable Difference of 17.23\% \\ \hline
-Standardized effect & Cohen's h approx. 0.346 \\ \hline
-95\% CI & [12.93, 21.52] \\ \hline
+\textbf{Statistic}
+& \textbf{Critic Score Test}
+& \textbf{Audience Score Test} \\ \hline
+
+Test Statistic ($z$)
+& 7.2369
+& 7.7397 \\ \hline
+
+Null Distribution
+& $N(0,1)$
+& $N(0,1)$ \\ \hline
+
+$p$-value
+& $< 10^{-7}$
+& $< 10^{-7}$ \\ \hline
+
+Fresh Film Profitability
+& 58.82\%
+& 57.46\% \\ \hline
+
+Rotten Film Profitability
+& 43.00\%
+& 40.24\% \\ \hline
+
+Difference (percentage points)
+& 15.82
+& 17.23 \\ \hline
+
+Standardized Effect (Cohen's $h$)
+& 0.318
+& 0.346 \\ \hline
+
+95\% CI (percentage points)
+& [11.59, 20.05]
+& [12.93, 21.52] \\ \hline
+
+Decision ($\alpha = 0.025$)
+& Reject $H_0$
+& Reject $H_0$ \\ \hline
+
 \end{tabular}
-\par\smallskip{\centering\small\bfseries Figure 4 - Two-Prop Z-Test Audience Results\par}
+\par\smallskip
+{\centering\small\bfseries Table 5: Two-Proportion Z-Test Results\par}
 \end{minipage}
 \par\medskip
-Reject \(H_0\) at \(\alpha = 0.025\). Audience-fresh films have a higher profitability proportion than audience-rotten films. The entire CI is above the minimum effect-size of 10\% points.
-
 
 \begin{center}
 \includegraphics[width=1.0\linewidth]{images/z-test-comparison.png}
-\par\smallskip{\small\bfseries Figure 5 - Z-test Comparison}
+\par\smallskip{\small\bfseries Figure 3: Z-Test Comparison}
 \end{center}
+After running the two-proportion z-tests, we can see that both tests reject the null hypothesis at \(\alpha = 0.025\). The results indicate that well-reviewed films have a higher proportion of profitability than poorly-reviewed films. Looking at \textbf{Table 5} and \textbf{Figure 3}, we can see that the critic test shows a difference of 15.82 percentage points. The audience test shows a difference of 17.23 percentage points. Both differences are statistically significant and exceed the minimum effect size of 10 percentage points. 
+Additionally, the entire 95\% confidence intervals for both tests are above the minimum effect size, further supporting the practical significance of the findings.
 
-\subsection*{Spearman Rank Correlation Critic Results}
-
-\par\medskip
-\noindent\begin{minipage}{\linewidth}
-\small
-\setlength{\tabcolsep}{4pt}
-\renewcommand{\arraystretch}{1.15}
-\begin{tabular}{|>{\raggedright\arraybackslash}p{0.46\linewidth}|>{\raggedright\arraybackslash}p{0.46\linewidth}|}
-\hline
-\# of films & 2098 \\ \hline
-Test Statistic / Standardized effect & \(\rho = 0.2112\) \\ \hline
-Null Distribution & t = 0.98900 with 2096 DoF \\ \hline
-Two-sided p-value & \(1.42405\times 10^{-22}\) \\ \hline
-95\% CI & [0.1686, 0.2527] \\ \hline
-\end{tabular}
-\par\smallskip{\centering\small\bfseries Figure 6 - Spearman Rank Correlation Critic Results\par}
-\end{minipage}
-\par\medskip
-Reject \(H_0\) at \(\alpha = 0.025\). Higher critic scores tended to be associated with higher profit ratios. The estimate exceeds the minimum effect size of 0.20, but the low end of the CI includes values below that threshold.
-
-
-\subsection*{Spearman Rank Correlation Audience Results}
+\subsection{Spearman Rank Correlation Results}
 
 \par\medskip
 \noindent\begin{minipage}{\linewidth}
 \small
 \setlength{\tabcolsep}{4pt}
 \renewcommand{\arraystretch}{1.15}
-\begin{tabular}{|>{\raggedright\arraybackslash}p{0.46\linewidth}|>{\raggedright\arraybackslash}p{0.46\linewidth}|}
+\begin{tabular}{
+    |>{\raggedright\arraybackslash}p{0.36\linewidth}
+    |>{\centering\arraybackslash}p{0.28\linewidth}
+    |>{\centering\arraybackslash}p{0.28\linewidth}|
+}
 \hline
-\# of films & 2098 \\ \hline
-Test Statistic / Standardized effect & \(\rho = 0.2453\) \\ \hline
-Null Distribution & t = 11.5848 with 2096 DoF \\ \hline
-Two-sided p-value & \(3.98529\times 10^{-30}\) \\ \hline
-95\% CI & [0.2016, 0.2869] \\ \hline
+\textbf{Statistic}
+& \textbf{Critic Score Test}
+& \textbf{Audience Score Test} \\ \hline
+
+Number of Films ($n$)
+& 2098
+& 2098 \\ \hline
+
+Spearman Correlation ($\rho_s$)
+& 0.2112
+& 0.2453 \\ \hline
+
+Test Statistic ($t$)
+& 9.8900
+& 11.5848 \\ \hline
+
+Null Distribution
+& $t(2096)$
+& $t(2096)$ \\ \hline
+
+Two-Sided $p$-value
+& $1.42405 \times 10^{-22}$
+& $3.98529 \times 10^{-30}$ \\ \hline
+
+95\% CI
+& [0.1686, 0.2527]
+& [0.2016, 0.2869] \\ \hline
+
+Decision ($\alpha = 0.025$)
+& Reject $H_0$
+& Reject $H_0$ \\ \hline
+
 \end{tabular}
-\par\smallskip{\centering\small\bfseries Figure 7 - Spearman Rank Correlation Audience Results\par}
+\par\smallskip
+{\centering\small\bfseries Table 6: Spearman Rank Correlation Test Results\par}
 \end{minipage}
 \par\medskip
-Reject \(H_0\) at \(\alpha = 0.025\). Higher audience scores tended to be associated with higher profit ratios. The entire CI is above the minimum effect size of 0.20.
-
 
 \begin{center}
 \includegraphics[width=1.0\linewidth]{images/spearman-comparison.png}
-\par\smallskip{\small\bfseries Figure 8 - Spearman Rank Correlation Comparison}
+\par\smallskip{\small\bfseries Figure 4: Spearman Rank Correlation Comparison}
 \end{center}
+After running the Spearman rank correlation tests, we can see that both tests reject the null hypothesis at \(\alpha = 0.025\). The results indicate that higher review scores are associated with higher profit ratios. Looking at \textbf{Table 6} and \textbf{Figure 4}, we can see that the critic test shows a correlation of 0.2112. The audience test shows a correlation of 0.2453. Both correlations are statistically significant and exceed the minimum effect size of 0.20.\\
+With the critic test, the 95\% confidence interval ranges from 0.1686 to 0.2527, which includes values below the minimum effect size of 0.20. This means that while the correlation is statistically significant, we cannot be certain that it is practically significant. With the audience test, the 95\% confidence interval ranges from 0.2016 to 0.2869, which is entirely above the minimum effect size of 0.20. The low end of the CI is only barely above the threshold, but it does support practical significance.
 
-\section*{Evaluation}
+\section{Evaluation}
 
-\subsection*{Practical Significance}
-For both of the z-tests performed, the difference in percentage points was above the minimum threshold, and the entire CI was above the minimum threshold, meaning that both support practical significance. The critic spearman rank correlation had a result of 0.22, which is above the minimum threshold of 0.2, but the low end of the CI is below the minimum threshold resulting in uncertain practical significance. The audience spearman rank correlation had a result of 0.25, which is above the minimum threshold of 0.2. The entire CI is above the threshold, but the lower end is only barely. It supports meaningful practical significance.
+\subsection{Power}
+To evaluate each tests' ability to detect a difference, I calculated the minimum detectable effect for each test at 80\% power. The minimum detectable effect is the smallest difference that the test can reliably detect given the sample size and significance level.\\
+For the two-proportion z-test on critic scores, the minimum detectable effect is 6.7 percentage points. For the two-proportion z-test on audience scores, the minimum detectable effect is 6.8 percentage points. For both Spearman rank correlation tests, the minimum detectable effect is a correlation of 0.068.\\
+The minimum detectable effect for all 4 tests is below the observed effect sizes, indicating that the tests had sufficient power to detect the differences and associations present in the data. Because of the large sample size, the tests were able to detect small differences and associations that may not be practically significant, which is why the minimum effect size that matters was set to 10 percentage points for the z-tests and 0.20 for the Spearman tests.
 
-
-\subsection*{Power}
-If we apply 80\% power to the 4 tests performed, the critic z-test would have a minimum detectable effect of 6.7 percentage points, the audience z-test an effect of 6.8 percentage points, and both of the spearman points, a correlation of 0.068. All 4 tests still reject the null hypothesis, meaning that just because a difference is detectable does not mean it is statistically significant.
-
-
-\subsection*{Multiple Comparisons}
-
+\subsection{Multiple Comparisons}
+In my analysis, I ran 4 tests in total. To account for an increased risk of Type I errors due to multiple comparisons, I applied the Holm-Bonferroni correction to the p-values. This method adjusts the significance level for each test based on the number of tests being conducted, reducing the likelihood of false positives.
 \par\medskip
 \noindent\begin{minipage}{\linewidth}
 \small
 \setlength{\tabcolsep}{4pt}
 \renewcommand{\arraystretch}{1.15}
-\begin{tabular}{|>{\raggedright\arraybackslash}p{0.23\linewidth}|>{\raggedright\arraybackslash}p{0.23\linewidth}|>{\raggedright\arraybackslash}p{0.23\linewidth}|>{\raggedright\arraybackslash}p{0.23\linewidth}|}
+\begin{tabular}{
+    |>{\raggedright\arraybackslash}p{0.23\linewidth}
+    |>{\centering\arraybackslash}p{0.23\linewidth}
+    |>{\centering\arraybackslash}p{0.23\linewidth}
+    |>{\centering\arraybackslash}p{0.23\linewidth}|
+}
 \hline
-Test & Original p-value & Holm-adjusted p-value & Decision \\ \hline
-Critic z-test & \(4.59\times 10^{-13}\) & \(4.59\times 10^{-13}\) & Reject \(H_0\) \\ \hline
-Audience z-test & \(9.97\times 10^{-15}\) & \(1.99\times 10^{-14}\) & Reject \(H_0\) \\ \hline
-Critic Spearman & \(1.42\times 10^{-22}\) & \(4.27\times 10^{-22}\) & Reject \(H_0\) \\ \hline
-Audience Spearman & \(3.99\times 10^{-30}\) & \(1.59\times 10^{-29}\) & Reject \(H_0\) \\ \hline
+\textbf{Test}
+& \textbf{Original $p$-value}
+& \textbf{Holm-Adjusted $p$-value}
+& \textbf{Decision} \\ \hline
+
+Critic z-test
+& $4.59 \times 10^{-13}$
+& $4.59 \times 10^{-13}$
+& Reject $H_0$ \\ \hline
+
+Audience z-test
+& $9.97 \times 10^{-15}$
+& $1.99 \times 10^{-14}$
+& Reject $H_0$ \\ \hline
+
+Critic Spearman
+& $1.42 \times 10^{-22}$
+& $4.27 \times 10^{-22}$
+& Reject $H_0$ \\ \hline
+
+Audience Spearman
+& $3.99 \times 10^{-30}$
+& $1.59 \times 10^{-29}$
+& Reject $H_0$ \\ \hline
+
 \end{tabular}
+\par\smallskip
+{\centering\small\bfseries Table 7: Holm-Adjusted Test Results\par}
 \end{minipage}
 \par\medskip
+Looking at \textbf{Table 7}, we can see that even after applying the correction, all tests still reject the null hypothesis. The p-values remain well below the significance level of 0.025, providing further evidence that the observed differences and associations are statistically significant.
 
-\subsection*{Confounding}
-One possible confounder is the market conditions in which the film is released. The movie theater market changes almost every year, so it's fair to assume that a movie released in 2011 might have different market conditions than a film released in 2020. This can very much affect the profitability of a movie.
+\subsection{Confounding}
+There are many potential confounders that could affect the relationship between review scores and profitability. One example is the market conditions in which the film is released. It's fair to assume that a movie released in 2011 might have different market conditions than a film released in 2020 during the COVID-19 pandemic. This can very much affect the profitability of a movie.\\
+Other potential confounders include the film's genre, production budget, marketing budget, star power, franchise status, and many more. These factors can influence both the review scores and the profitability of a film. For example, a film such as Avengers: Endgame might have a high review score and high profitability due to its franchise status and star power, while a smaller independent film might have a lower profitability despite receiving positive reviews.\\
+Because we cannot control for all potential confounders, we cannot conclude for certain that better reviews led to higher profits. We can only conclude that there is a statistically significant association between review scores and profitability in our sample.
 
+\subsection{Sampling Bias}
+The sample used in this analysis is not a random sample of all films released during the time period. The data was collected from a specific source and may not be representative of the entire population of films. It only includes films that have financial information publicly available, had a wide theatrical release, and grossed over \$100k. It doesn't include smaller films, direct to streaming or video releases, or films without financial information publicly available. This could introduce sampling bias and limit the generalizability of the findings.\\
+\subsection{Observation Dependence}
+Each film in the dataset is treated as an independent observation, but there may be some dependence between films that are part of the same franchise or share other characteristics. This could potentially affect the validity of the tests and the interpretation of the results.\\
+\subsection{Data Quality}
+The data quality is generally good, but there may be some inaccuracies or inconsistencies in the reported financial information. The data was collected from reputable sources, but there may still be errors or omissions that could affect the results. Additionally, when combining datasets, there were a couple of overlapping years that led to quite a few duplicates which had to be removed. 
 
-\subsection*{Sampling Bias, Dependence, and Data Quality}
-The sample itself only includes films with wide theatrical releases that grossed over \$100k. This leaves out a lot of smaller films, direct to streaming releases, and movies without financial information publicly available. Each row represents a different film, after duplicate removal, but films may still be related if a part of a franchise, or sharing other similar characteristics. When combining datasets, there were a couple of overlapping years that led to quite a few duplicates which had to be removed. Additionally, any film missing any of the characteristics used in the tests were removed.
-
-
-\section*{Conclusion}
-It appears that films with better critic or audience scores tend to perform better financially. Fresh rated films tended to be 16-17\% more likely to turn a profit as opposed to rotten rated films. The findings were found to be statistically significant but the relationship varied substantially by budget. Because the data is observational and the profitability metric is estimated, we cannot conclude for certain that better reviews led to higher profits.
-
-
-\section*{Response to Feedback}
-\begin{itemize}
-\item Added Spearman Rank Correlation for profit ratio
-\item Cleaned up report to be more cohereant
-\end{itemize}
+\section{Conclusion}
+The results of this analysis indicate that there is a statistically significant association between review scores and profitability. In this sample, films with higher review scores tend to have a higher proportion of profitability and higher profit ratios. The proportion of profitable films was approximately 16-17 percentage points higher for well-reviewed films compared to poorly-reviewed films. These differences were both statistically and practically significant.\\
+The Spearman rank correlation tests also showed a statistically significant association between review scores and profit ratios. However, the practical significance of the association was less clear for critic scores, as the confidence interval included values below the minimum effect size.\\
+The audience scores in both tests showed a slightly stronger association with profitability than the critic scores, but the differences were not substantial. Overall, the findings suggest that films with better reviews tend to perform better financially, but there are many other factors that can influence a film's profitability. Further research could explore these factors and their interactions with review scores to gain a more comprehensive understanding of film profitability.
 \end{document}
