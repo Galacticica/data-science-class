@@ -99,12 +99,12 @@ class MDBListClient:
 
 
 def read_csv(name):
-    with (ROOT / name).open(encoding='utf-8-sig', newline='') as stream:
+    with ((ROOT.parent if name == 'movies_1970_2025.csv' else ROOT) / name).open(encoding='utf-8-sig', newline='') as stream:
         return list(csv.DictReader(stream))
 
 
 def save(rows, sources, summary):
-    write_csv(ROOT / 'movies_1970_2025.csv', rows, COLUMNS)
+    write_csv(ROOT.parent / 'movies_1970_2025.csv', rows, COLUMNS)
     write_csv(ROOT / 'movie_sources.csv', sources, list(sources[0]))
     coverage = [{'Field': c, 'Present': sum(r[c] not in (None, '') for r in rows),
                  'Missing': sum(r[c] in (None, '') for r in rows), 'Total': len(rows)} for c in COLUMNS]

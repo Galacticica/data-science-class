@@ -30,7 +30,7 @@ LOCK = threading.Lock()
 
 def settings():
     result = dict(os.environ)
-    path = ROOT / '.env'
+    path = ROOT.parent / '.env'
     if path.exists():
         for line in path.read_text(encoding='utf-8-sig').splitlines():
             if '=' in line and not line.lstrip().startswith('#'):
@@ -41,7 +41,7 @@ def settings():
 
 def connection():
     if not hasattr(LOCAL, 'db'):
-        LOCAL.db = sqlite3.connect(ROOT / 'movie_cache.sqlite', timeout=120)
+        LOCAL.db = sqlite3.connect(ROOT.parent / 'movie_cache.sqlite', timeout=120)
     return LOCAL.db
 
 
@@ -240,7 +240,7 @@ def main():
     if args.limit:
         cohort = cohort[:args.limit]
     legacy = {}
-    with (ROOT.parent / 'MovieData' / 'HollywoodMovies.csv').open(encoding='utf-8-sig', newline='') as stream:
+    with (ROOT.parent.parent / 'MovieData' / 'HollywoodMovies.csv').open(encoding='utf-8-sig', newline='') as stream:
         for row in csv.DictReader(stream):
             legacy[(normalize(row['Movie']), int(row['Year']))] = row
     print(f'Collecting {len(cohort)} candidate films with {args.workers} workers.', flush=True)
@@ -282,7 +282,7 @@ def main():
         provenance.append(prov)
     rows.sort(key=lambda r: (r['Year'], r['Movie']))
     provenance.sort(key=lambda r: (r['Year'], r['Movie']))
-    write_csv(ROOT / 'movies_1970_2025.csv', rows, COLUMNS)
+    write_csv(ROOT.parent / 'movies_1970_2025.csv', rows, COLUMNS)
     if provenance:
         write_csv(ROOT / 'movie_sources.csv', provenance, list(provenance[0]))
     write_csv(ROOT / 'collection_errors.csv', errors, ['BoxOfficeID','Movie','Year','Error'])

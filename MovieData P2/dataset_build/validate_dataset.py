@@ -7,7 +7,7 @@ from build_dataset import COLUMNS, ROOT
 
 
 def read(name):
-    with (ROOT / name).open(encoding='utf-8-sig', newline='') as stream:
+    with ((ROOT.parent if name == 'movies_1970_2025.csv' else ROOT) / name).open(encoding='utf-8-sig', newline='') as stream:
         reader = csv.DictReader(stream)
         return reader.fieldnames, list(reader)
 

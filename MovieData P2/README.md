@@ -62,6 +62,16 @@ thinner in the 1970s. Do not interpret missing records as zero-gross films.
 - Zero or unavailable budgets, runtimes and financials are treated as unknown.
   Missing values are empty CSV cells, never fabricated or imputed.
 
+## Folder layout
+
+- `movies_1970_2025.csv`: main dataset used by the notebooks.
+- `MovieModeling.ipynb` and `movies2.ipynb`: modeling and analysis notebooks.
+- `figures/`: analysis figures and exported results.
+- `dataset_build/`: collection and enrichment scripts, validation and tests,
+  provenance, coverage reports, and lookup audits. Supporting filenames below
+  refer to this folder.
+- `.env` and `movie_cache.sqlite`, when present, stay in the project root.
+
 ## Files
 
 - `movies_1970_2025.csv`: analysis dataset, one row per resolved film.
@@ -78,7 +88,7 @@ thinner in the 1970s. Do not interpret missing records as zero-gross films.
 
 ## Rebuild
 
-Requires Python 3.10+ and no third-party Python packages. Put this locally in
+All build scripts are in `dataset_build/`. Requires Python 3.10+ and no third-party Python packages. Put this locally in
 `.env` (ignored by Git; never commit or share it):
 
 ```dotenv
@@ -87,13 +97,13 @@ OMDB_API_KEY=your_omdb_key
 MDBLIST_API_KEY=your_mdblist_key
 ```
 
-Run from the repository root:
+Run from the parent `Data Science` folder:
 
 ```powershell
-.\.venv\Scripts\python.exe 'MovieData P2\build_dataset.py'
-.\.venv\Scripts\python.exe 'MovieData P2\enrich_ratings.py'
-.\.venv\Scripts\python.exe 'MovieData P2\enrich_mdblist.py'
-.\.venv\Scripts\python.exe 'MovieData P2\validate_dataset.py'
+.\.venv\Scripts\python.exe 'MovieData P2\dataset_build\build_dataset.py'
+.\.venv\Scripts\python.exe 'MovieData P2\dataset_build\enrich_ratings.py'
+.\.venv\Scripts\python.exe 'MovieData P2\dataset_build\enrich_mdblist.py'
+.\.venv\Scripts\python.exe 'MovieData P2\dataset_build\validate_dataset.py'
 ```
 
 For routine ratings updates, run only the two enrichment commands and the
@@ -115,11 +125,11 @@ Get a personal key at https://mdblist.com/preferences/#api.
 To explicitly recheck previous missing results against the live API, use:
 
 ```powershell
-.\.venv\Scripts\python.exe 'MovieData P2\enrich_mdblist.py' --refresh-missing
+.\.venv\Scripts\python.exe 'MovieData P2\dataset_build\enrich_mdblist.py' --refresh-missing
 ```
 
 Films without canonical IDs can be searched using
-`resolve_rating_ids.py`, then `resolve_rating_ids.py --provider mdblist`.
+`python dataset_build/resolve_rating_ids.py`, then `python dataset_build/resolve_rating_ids.py --provider mdblist` (from this project folder).
 Only a unique exact title-and-year match supplies an additional rating lookup
 ID. Canonical IDs and the dataset's other columns stay intact. The dataset-wide
 `rating_lookup_audit*.csv` files record attempted searches, including unmatched

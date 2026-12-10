@@ -14,7 +14,7 @@ from build_dataset import ROOT, COLUMNS, connection, get_json, settings, write_c
 
 
 def read_csv(name):
-    with (ROOT / name).open(encoding='utf-8-sig', newline='') as stream:
+    with ((ROOT.parent if name == 'movies_1970_2025.csv' else ROOT) / name).open(encoding='utf-8-sig', newline='') as stream:
         return list(csv.DictReader(stream))
 
 
@@ -81,7 +81,7 @@ def main():
                 print(f'Checked {min(offset+4,len(selected))}/{len(selected)}; filled {filled} scores', flush=True)
             if exhausted:
                 break
-    write_csv(ROOT / 'movies_1970_2025.csv', rows, COLUMNS)
+    write_csv(ROOT.parent / 'movies_1970_2025.csv', rows, COLUMNS)
     write_csv(ROOT / 'movie_sources.csv', sources, list(sources[0]))
     coverage = [{'Field': c, 'Present': sum(r[c] is not None and r[c] != '' for r in rows), 'Missing': sum(r[c] is None or r[c] == '' for r in rows), 'Total': len(rows)} for c in COLUMNS]
     write_csv(ROOT / 'field_coverage.csv', coverage, ['Field','Present','Missing','Total'])
